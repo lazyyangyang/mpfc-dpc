@@ -13,6 +13,10 @@ camdd/
 # Experiment data and outputs
 data/train/
 data/val/
+data/cifar-10-batches-py/
+data/cifar-100-python/
+outputs/
+student_feedback_20260909/proxy_pool/
 init_images/
 syn/*/
 merged_results/

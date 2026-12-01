@@ -55,20 +55,20 @@ def load_image(image_path, image_size):
     return preprocess(image)
 
 
-def cosine_diversity_loss(synthetic_data, feature_extractor):
+def fdc_loss(synthetic_data, feature_extractor):
     embeddings = feature_extractor(synthetic_data).view(synthetic_data.size(0), -1)
     cosine_sim = torch.matmul(embeddings, embeddings.T)
     return 1 - cosine_sim.mean()
 
 
-def cosine_distribution_matching_loss(synthetic_data, real_data, feature_extractor):
+def fda_loss(synthetic_data, real_data, feature_extractor):
     synthetic_embeddings = feature_extractor(synthetic_data).view(synthetic_data.size(0), -1)
     real_embeddings = feature_extractor(real_data).view(real_data.size(0), -1)
     cosine_sim = F.cosine_similarity(synthetic_embeddings, real_embeddings, dim=1)
     return 1 - cosine_sim.mean()
 
 
-def euclidean_distribution_matching_loss(synthetic_data, real_data, feature_extractor):
+def fgp_loss(synthetic_data, real_data, feature_extractor):
     synthetic_embeddings = feature_extractor(synthetic_data).view(synthetic_data.size(0), -1)
     real_embeddings = feature_extractor(real_data).view(real_data.size(0), -1)
     dist = torch.cdist(synthetic_embeddings, real_embeddings)
@@ -171,10 +171,10 @@ def get_images(args, model_lists, ipc_id):
             )
             loss_aux = args.r_bn * loss_r_bn_feature
 
-            cd_loss = cosine_diversity_loss(inputs, feature_model.avgpool)
-            cdm_loss = cosine_distribution_matching_loss(inputs, input_original, feature_model.avgpool)
-            edm_loss = euclidean_distribution_matching_loss(inputs, input_original, feature_model.avgpool)
-            total_loss = loss_ce + loss_aux + (args.rcd * cd_loss) + (args.rcdm * cdm_loss) + (args.redm * edm_loss)
+            loss_fdc = fdc_loss(inputs, feature_model.avgpool)
+            loss_fda = fda_loss(inputs, input_original, feature_model.avgpool)
+            loss_fgp = fgp_loss(inputs, input_original, feature_model.avgpool)
+            total_loss = loss_ce + loss_aux + (args.rfdc * loss_fdc) + (args.rfda * loss_fda) + (args.rfgp * loss_fgp)
 
             if iteration % save_every == 0:
                 print("------------iteration {}----------".format(iteration))
@@ -245,9 +245,9 @@ def get_args():
 
     parser.add_argument("--easy2hard-mode", default="cosine", type=str, choices=["step", "linear", "cosine"])
     parser.add_argument("--milestone", default=0, type=float)
-    parser.add_argument("--rcd", default=1.0, type=float)
-    parser.add_argument("--rcdm", default=1.0, type=float)
-    parser.add_argument("--redm", default=0.5, type=float)
+    parser.add_argument('--rfdc', dest='rfdc', default=1.0, type=float)
+    parser.add_argument('--rfda', dest='rfda', default=1.0, type=float)
+    parser.add_argument('--rfgp', dest='rfgp', default=0.5, type=float)
 
     args = parser.parse_args()
     args.syn_data_path = os.path.join(args.syn_data_path, args.wandb_name, args.exp_name)

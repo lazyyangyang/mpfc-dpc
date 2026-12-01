@@ -22,9 +22,9 @@ from torchvision import transforms
 import torch.nn.functional as F
 from torchvision import models
 
-def cosine_diversity_loss(synthetic_data, feature_extractor):
+def fdc_loss(synthetic_data, feature_extractor):
     """
-    Cosine Diversity Loss (CD): Encourages synthetic samples to be more diverse.
+    FDC loss: Encourages synthetic samples to be more diverse.
     :param synthetic_data: The synthetic images tensor of shape [batch_size, 3, 64, 64].
     :param feature_extractor: Pre-trained feature extractor network (e.g., ResNet).
     """
@@ -39,13 +39,13 @@ def cosine_diversity_loss(synthetic_data, feature_extractor):
     cosine_sim = torch.matmul(embeddings, embeddings.T)  # 计算余弦相似度
     
     # 计算余弦相似度的损失
-    cosine_div_loss = 1 - cosine_sim.mean()  # 平均值越小表示多样性越高
-    return cosine_div_loss
+    loss_fdc = 1 - cosine_sim.mean()  # 平均值越小表示多样性越高
+    return loss_fdc
 
-# Cosine Distribution Matching Loss (CDM)
-def cosine_distribution_matching_loss(synthetic_data, real_data, feature_extractor):
+# FDA loss
+def fda_loss(synthetic_data, real_data, feature_extractor):
     """
-    Cosine Distribution Matching Loss (CDM): Encourages synthetic data directions to align with real data.
+    FDA loss: Encourages synthetic data directions to align with real data.
     """
     # 计算合成数据和真实数据的嵌入表示
     synthetic_embeddings = feature_extractor(synthetic_data)  # [batch_size, feature_size]
@@ -59,13 +59,13 @@ def cosine_distribution_matching_loss(synthetic_data, real_data, feature_extract
     cosine_sim = F.cosine_similarity(synthetic_embeddings, real_embeddings, dim=1)  # 计算每一对样本的余弦相似度
     
     # 计算余弦相似度的损失
-    cdm_loss = 1 - cosine_sim.mean()  # 平均值越小表示合成数据和真实数据对齐得越好
-    return cdm_loss
+    loss_fda = 1 - cosine_sim.mean()  # 平均值越小表示合成数据和真实数据对齐得越好
+    return loss_fda
 
-# Euclidean Distribution Matching Loss (EDM)
-def euclidean_distribution_matching_loss(synthetic_data, real_data, feature_extractor):
+# FGP loss
+def fgp_loss(synthetic_data, real_data, feature_extractor):
     """
-    Euclidean Distribution Matching Loss (EDM): Encourages synthetic data to cluster near real data.
+    FGP loss: Encourages synthetic data to cluster near real data.
     """
     # 计算合成数据和真实数据的嵌入表示
     synthetic_embeddings = feature_extractor(synthetic_data)
@@ -195,13 +195,13 @@ def get_images(args, model_lists, hook_for_display, ipc_id):
 
             loss_aux = args.r_bn * loss_r_bn_feature
 
-            # Add DiRe losses (Cosine Diversity, Cosine Distribution Matching, and Euclidean Matching)
-            cd_loss = cosine_diversity_loss(uni_perb, feature_extractor)
-            cdm_loss = cosine_distribution_matching_loss(uni_perb, inputs_ori, feature_extractor)
-            edm_loss = euclidean_distribution_matching_loss(uni_perb, inputs_ori, feature_extractor)
+            # Add MPFC losses: FDC, FDA, and FGP.
+            loss_fdc = fdc_loss(uni_perb, feature_extractor)
+            loss_fda = fda_loss(uni_perb, inputs_ori, feature_extractor)
+            loss_fgp = fgp_loss(uni_perb, inputs_ori, feature_extractor)
 
             # Total loss
-            total_loss = loss_ce + loss_aux + (args.rcd * cd_loss) + (args.rcdm * cdm_loss) + (args.redm * edm_loss)
+            total_loss = loss_ce + loss_aux + (args.rfdc * loss_fdc) + (args.rfda * loss_fda) + (args.rfgp * loss_fgp)
 
             if iteration % save_every == 0:
                 print("------------iteration {}----------".format(iteration))
@@ -353,9 +353,9 @@ def get_args():
     #new
     parser.add_argument("--easy2hard-mode", default="cosine", type=str, choices=["step", "linear", "cosine"])
     parser.add_argument("--milestone", default=0, type=float)
-    parser.add_argument("--rcd", default=1.0, type=float, help="Weight for cosine diversity loss")
-    parser.add_argument("--rcdm", default=1.0, type=float, help="Weight for cosine distribution matching loss")
-    parser.add_argument("--redm", default=0.5, type=float, help="Weight for euclidean distribution matching loss")
+    parser.add_argument('--rfdc', dest='rfdc', default=1.0, type=float, help="Weight for FDC loss")
+    parser.add_argument('--rfda', dest='rfda', default=1.0, type=float, help="Weight for FDA loss")
+    parser.add_argument('--rfgp', dest='rfgp', default=0.5, type=float, help="Weight for FGP loss")
 
     # Parse arguments
     args = parser.parse_args()
