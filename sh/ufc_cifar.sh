@@ -4,7 +4,7 @@ set -e
 # Run from the repository root after restoring the external inputs in README.md.
 export CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-0}"
 
-# CIFAR: independent residuals + student gradient feedback.
+# CIFAR-10 and CIFAR-100: MPFC-DPC.
 # Both entries also support --ipc 50. Use --check to inspect required inputs.
 python ufc_generation/mpfc-dpc_cifar10.py --ipc 10 --seed 9701
 python ufc_generation/mpfc-dpc_cifar100.py --ipc 10 --seed 9701

@@ -1,4 +1,4 @@
-"""CIFAR MPFC-DPC entry points: independent residuals + student feedback."""
+"""MPFC-DPC entry points for CIFAR-10 and CIFAR-100."""
 import argparse
 import hashlib
 import json
@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 def main(dataset):
-    p = argparse.ArgumentParser(description=f"{dataset}: MPFC-DPC D_independent student-gradient feedback")
+    p = argparse.ArgumentParser(description=f"{dataset}: MPFC-DPC generation")
     p.add_argument("--dataset", choices=[dataset], default=dataset)
     p.add_argument("--ipc", type=int, choices=[10, 50], default=10)
     p.add_argument("--seed", type=int, default=9701)
@@ -21,7 +21,7 @@ def main(dataset):
     folder = "cifar-10" if c == 10 else "cifar-100"
     count = int(args.ipc / (4 / c + 1))
     proxy = ROOT / "student_feedback_20260909"
-    output = (args.output_dir or ROOT / "outputs" / "cifar_feedback" / dataset / f"ipc{args.ipc}").resolve()
+    output = (args.output_dir or ROOT / "outputs" / "mpfc_dpc" / dataset / f"ipc{args.ipc}").resolve()
     required = [ROOT / "init_images" / short / f"tensor_{k}.pt" for k in range(count)]
     required += [ROOT / "pretrained" / folder / f"{name}_E200/ckpt.pth"
                  for name in ("resnet18", "mobilenetV2", "efficientnet", "shufflenet")]
@@ -35,7 +35,7 @@ def main(dataset):
                   gm_ratio=0.25, exported_images_per_class=5 * count,
                   output_dir=str(output), proxy_source=str(proxy),
                   implementation_sha256={name: hashlib.sha256((Path(__file__).parent / name).read_bytes()).hexdigest()
-                    for name in ("cifar_feedback_core.py", "cifar_feedback_support.py")})
+                    for name in ("mpfc_dpc_cifar_core.py", "mpfc_dpc_cifar_support.py")})
     print(json.dumps(dict(config, missing_inputs=missing), indent=2))
     if missing:
         raise SystemExit("Missing inputs; no generation was started.")
@@ -47,7 +47,7 @@ def main(dataset):
         os.environ.setdefault("CUDA_VISIBLE_DEVICES", "0")
     import fcntl
     import shutil
-    import cifar_feedback_core as core
+    import mpfc_dpc_cifar_core as core
     if not core.torch.cuda.is_available():
         raise SystemExit("CUDA GPU unavailable; no generation was started.")
     output.mkdir(parents=True, exist_ok=True)

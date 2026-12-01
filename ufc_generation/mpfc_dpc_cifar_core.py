@@ -1,4 +1,4 @@
-"""Student-feedback CIFAR study, with development-only gates before test access.
+"""MPFC-DPC CIFAR generation core.
 
 Pilot: A step / B no resized crop / C B+gradient feedback / D C+independent residual.
 All keep original base-loss checkpoint selection to isolate the update change.
@@ -18,7 +18,7 @@ from torch import nn
 from torch.nn import functional as F
 import torchvision as tv
 from torchvision import transforms as tr
-import cifar_feedback_support as U
+import mpfc_dpc_cifar_support as U
 
 ROOT=U.ROOT;OUT=ROOT/'student_feedback_20260909';U.OUT=OUT
 ARMS=['A_step','B_no_crop','C_gradient','D_independent']

@@ -1,8 +1,4 @@
-"""Preregistered CIFAR DPC optimization study. All outputs isolated from source.
-
-12 arms x 2 datasets x 3 generation seeds x 3 student seeds = 216 evaluations.
-IPC=10 UFC expanded budget; generation 1,000 steps; student 80 epochs.
-"""
+"""MPFC-DPC CIFAR teachers, losses and image utilities."""
 import os
 os.environ.setdefault('CUDA_VISIBLE_DEVICES', '0')
 os.environ['WANDB_MODE']='disabled'

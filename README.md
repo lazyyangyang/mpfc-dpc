@@ -6,26 +6,26 @@ MPFC-DPC六个数据集实验代码，包含CIFAR-10、CIFAR-100、Tiny-ImageNet
 
 | Dataset | Entry point | Method |
 | --- | --- | --- |
-| CIFAR-10 | `ufc_generation/mpfc-dpc_cifar10.py` | Independent residuals + student gradient feedback (`D_independent`) |
-| CIFAR-100 | `ufc_generation/mpfc-dpc_cifar100.py` | Independent residuals + student gradient feedback (`D_independent`) |
+| CIFAR-10 | `ufc_generation/mpfc-dpc_cifar10.py` | MPFC-DPC |
+| CIFAR-100 | `ufc_generation/mpfc-dpc_cifar100.py` | MPFC-DPC |
 | Tiny-ImageNet | `ufc_generation/mpfc-dpc_tiny.py` | MPFC-DPC |
 | ImageNette | `ufc_generation/mpfc-dpc_imagenette.py` | MPFC-DPC with ImageNet pretrained teachers |
 | ImageWoof | `ufc_generation/mpfc-dpc_imagewoof.py` | MPFC-DPC with ImageNet pretrained teachers |
 | ImageNet-100 | `ufc_generation/mpfc-dpc_imagenet100.py` | MPFC-DPC with ImageNet pretrained teachers |
 
-The loss modules use **FDC**, **FDA**, and **FGP**. The four non-CIFAR entry points expose `fdc_loss`, `fda_loss`, `fgp_loss` and the weights `--rfdc`, `--rfda`, `--rfgp`. CIFAR uses `mpfc_losses()` in `cifar_feedback_support.py`, returning the three terms in that order with the existing weights. The rename preserves the calculations; no legacy aliases are provided.
+The loss modules use **FDC**, **FDA**, and **FGP**. The four non-CIFAR entry points expose `fdc_loss`, `fda_loss`, `fgp_loss` and the weights `--rfdc`, `--rfda`, `--rfgp`. CIFAR uses `mpfc_losses()` in `mpfc_dpc_cifar_support.py`, returning the three terms in that order with the existing weights. The rename preserves the calculations; no legacy aliases are provided.
 
 Run generation from the repository root in a Linux/PyTorch CUDA environment. `requirements.txt` is the original server environment export and includes machine-specific package paths; it is not a portable lockfile.
 
-## CIFAR student gradient feedback
+## CIFAR-10 and CIFAR-100
 
 Both CIFAR datasets support nominal IPC 10 and 50. The entry points share:
 
-- `cifar_feedback_entry.py`: arguments, input checks and output configuration.
-- `cifar_feedback_core.py`: generation and student gradient matching.
-- `cifar_feedback_support.py`: teachers, losses and image utilities.
+- `mpfc_dpc_cifar_entry.py`: arguments, input checks and output configuration.
+- `mpfc_dpc_cifar_core.py`: MPFC-DPC generation.
+- `mpfc_dpc_cifar_support.py`: teachers, losses and image utilities.
 
-The fixed protocol uses 1,000 generation steps, feedback starting at step index 100 and every 5 steps, and an initial gradient-norm ratio of 0.25. It reuses ResNet18 proxy checkpoints at epochs 0, 1 and 5. The selected variant uses independent residuals; it is not a claim of highest accuracy in every setting.
+The fixed protocol uses 1,000 generation steps, feedback starting at step index 100 and every 5 steps, and an initial gradient-norm ratio of 0.25. It reuses ResNet18 proxy checkpoints at epochs 0, 1 and 5. The CIFAR implementation uses independent residuals.
 
 Restore these external inputs before generation:
 
@@ -41,9 +41,9 @@ python ufc_generation/mpfc-dpc_cifar10.py --ipc 10 --seed 9701 --device 0
 python ufc_generation/mpfc-dpc_cifar100.py --ipc 50 --seed 9701 --device 0
 ```
 
-`--check` reports missing inputs and exits without starting generation. `--output-dir` selects a separate experiment directory; the default is `outputs/cifar_feedback/<dataset>/ipc<ipc>/`. Images are saved under `synthetic/<dataset>/g<seed>/D_independent/` within that directory. CIFAR-10 exports 35/175 images per class at nominal IPC 10/50; CIFAR-100 exports 45/240. Exported image count and compressed parameter budget are different quantities.
+`--check` reports missing inputs and exits without starting generation. `--output-dir` selects a separate experiment directory; the default is `outputs/mpfc_dpc/<dataset>/ipc<ipc>/`. Images are saved under `synthetic/<dataset>/g<seed>/D_independent/` within that directory. CIFAR-10 exports 35/175 images per class at nominal IPC 10/50; CIFAR-100 exports 45/240. Exported image count and compressed parameter budget are different quantities.
 
-These entries generate images only. Their fixed feedback protocol replaces the previous CIFAR command line; use `--help` for supported arguments.
+These entries generate images only. Use the MPFC-DPC command line shown above; use `--help` for supported arguments.
 
 ## Other datasets
 
