@@ -13,17 +13,13 @@ MPFC-DPC六个数据集实验代码，包含CIFAR-10、CIFAR-100、Tiny-ImageNet
 | ImageWoof | `ufc_generation/mpfc-dpc_imagewoof.py` | MPFC-DPC with ImageNet pretrained teachers |
 | ImageNet-100 | `ufc_generation/mpfc-dpc_imagenet100.py` | MPFC-DPC with ImageNet pretrained teachers |
 
-The loss modules use **FDC**, **FDA**, and **FGP**. The four non-CIFAR entry points expose `fdc_loss`, `fda_loss`, `fgp_loss` and the weights `--rfdc`, `--rfda`, `--rfgp`. CIFAR uses `mpfc_losses()` in `mpfc_dpc_cifar_support.py`, returning the three terms in that order with the existing weights. The rename preserves the calculations; no legacy aliases are provided.
+The loss modules use **FDC**, **FDA**, and **FGP**. The four non-CIFAR entry points expose `fdc_loss`, `fda_loss`, `fgp_loss` and the weights `--rfdc`, `--rfda`, `--rfgp`. CIFAR uses `mpfc_losses()` inside each CIFAR entry point, returning the three terms in that order with the existing weights. The rename preserves the calculations; no legacy aliases are provided.
 
 Run generation from the repository root in a Linux/PyTorch CUDA environment. `requirements.txt` is the original server environment export and includes machine-specific package paths; it is not a portable lockfile.
 
 ## CIFAR-10 and CIFAR-100
 
-Both CIFAR datasets support nominal IPC 10 and 50. The entry points share:
-
-- `mpfc_dpc_cifar_entry.py`: arguments, input checks and output configuration.
-- `mpfc_dpc_cifar_core.py`: MPFC-DPC generation.
-- `mpfc_dpc_cifar_support.py`: teachers, losses and image utilities.
+Both CIFAR datasets support nominal IPC 10 and 50. Each dataset's generation, loss functions, teachers and argument handling are contained in its own entry point: `mpfc-dpc_cifar10.py` or `mpfc-dpc_cifar100.py`.
 
 The fixed protocol uses 1,000 generation steps, feedback starting at step index 100 and every 5 steps, and an initial gradient-norm ratio of 0.25. It reuses ResNet18 proxy checkpoints at epochs 0, 1 and 5. The CIFAR implementation uses independent residuals.
 
